@@ -1,6 +1,6 @@
 {
   "name": "wt-resume",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Resume each Windows Terminal pane's Claude session automatically after Terminal or Windows restarts",
   "author": {
     "name": "Zomp"

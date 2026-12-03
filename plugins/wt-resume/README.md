@@ -31,11 +31,23 @@ Every Windows Terminal pane has an id in `WT_SESSION`. With a persisted layout, 
 
 - `SessionEnd` records `{sessionId, cwd}` in `~/.claude/wt-resume/<WT_SESSION>.json` when the session ends because the pane, the window or Windows is closing. Ending it with `/exit`, Ctrl+D or `/clear` deletes the record instead. Records older than 14 days are deleted.
 - The profile line runs `resume-pane.ps1` in every new shell. If a record exists for the shell's pane, it deletes it, changes to the recorded directory and runs `claude --resume`. Shells started by Claude (`CLAUDECODE`) and shells nested under a resumed one are skipped.
-- `SessionStart` copies `resume-pane.ps1` to `~/.claude/wt-resume/`, so the profile line keeps working across plugin updates.
+- `SessionStart` copies `resume-pane.ps1` and `rebuild-tabs.ps1` to `~/.claude/wt-resume/`, so the profile line keeps working across plugin updates.
 
 Each record is used once; the next close records whatever is running then.
 
 `-Snapshot` reads `~/.claude/sessions/<pid>.json`, Claude Code's map of running processes to sessions, and takes each process's `WT_SESSION` from its environment block.
+
+## When the layout itself is lost
+
+If Terminal comes back without your tabs, there are no panes to resume into. `rebuild-tabs.ps1` reopens the sessions from their transcripts instead: every session last active in the 12 hours before the last boot gets a new tab named after its folder, with `claude --resume` on the left and a shell on the right. Running sessions are skipped.
+
+```powershell
+~/.claude/wt-resume/rebuild-tabs.ps1 -List                                # show what it would open
+~/.claude/wt-resume/rebuild-tabs.ps1                                      # confirm, then open
+~/.claude/wt-resume/rebuild-tabs.ps1 -Before '2026-12-01 09:00' -Hours 3 -Exclude scratch
+```
+
+Run it before resuming anything by hand: resuming a session moves its transcript's timestamp out of the window.
 
 ## Notes
 
