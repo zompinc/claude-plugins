@@ -81,12 +81,14 @@ if ($missing) { Write-Warning "$($missing.Count) folder(s) missing (is Q: mounte
 if (-not $Yes -and (Read-Host "Open $($sessions.Count) tabs? [y/N]") -notmatch '^y') { return }
 
 # One tab at a time: leave a pending file, open the tab, and wait until its
-# shell has claimed the file (resume-pane.ps1) before opening the next pane,
-# so each pending file goes to the tab it was meant for.
+# shell has claimed the file (resume-pane.ps1) before opening the next tab,
+# so each pending file goes to the tab it was meant for. Any other shell
+# that starts meanwhile can claim it too, so the second panes are only
+# added once no pending file is left.
 $pendingDir = Join-Path $dir 'pending'
 $null = New-Item -ItemType Directory -Force $pendingDir
 $window = "rebuild-$(Get-Date -Format HHmmss)"
-foreach ($s in $sessions) {
+$tabs = foreach ($s in $sessions) {
     $cwd = if ($s.Exists) { $s.Cwd } else { $HOME }
     # Tab named after the folder; suppressed so Claude and the prompt can't retitle it.
     $title = Split-Path $s.Cwd -Leaf
@@ -100,6 +102,11 @@ foreach ($s in $sessions) {
         Remove-Item $pending
         Write-Warning "$title`: its shell did not pick up the session (is the profile line installed?); run claude --resume $($s.Id) there."
     }
-    & wt.exe -w $window split-pane -V -d $cwd --title $title --suppressApplicationTitle
-    & wt.exe -w $window move-focus left
+    [pscustomobject]@{ Cwd = $cwd; Title = $title }
 }
+$i = 0
+foreach ($t in $tabs) {
+    & wt.exe -w $window focus-tab -t $i `; split-pane -V -d $t.Cwd --title $t.Title --suppressApplicationTitle `; move-focus left
+    $i++
+}
+& wt.exe -w $window focus-tab -t 0
