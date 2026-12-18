@@ -23,7 +23,7 @@ Show which sessions would be reopened.
 Keep the list: resuming a session moves its transcript out of the window.
 
 .EXAMPLE
-~/.claude/wt-resume/rebuild-tabs.ps1 -From ~/sessions.json -Exclude 'estimates', 'HR'
+~/.claude/wt-resume/rebuild-tabs.ps1 -From ~/sessions.json -Exclude 'scratch', 'sandbox'
 #>
 param(
     [datetime]$Before = (Get-CimInstance Win32_OperatingSystem).LastBootUpTime,
@@ -77,7 +77,7 @@ if ($Save) {
 if ($List) { return }
 
 $missing = @($sessions | Where-Object { -not $_.Exists })
-if ($missing) { Write-Warning "$($missing.Count) folder(s) missing (is Q: mounted?); those tabs open in the home folder." }
+if ($missing) { Write-Warning "$($missing.Count) folder(s) missing (is their drive mounted?); those tabs open in the home folder." }
 if (-not $Yes -and (Read-Host "Open $($sessions.Count) tabs? [y/N]") -notmatch '^y') { return }
 
 # One tab at a time: leave a pending file, open the tab, and wait until its
