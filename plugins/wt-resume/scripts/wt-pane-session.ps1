@@ -22,9 +22,10 @@ if (-not $Snapshot) {
     $e = [Console]::In.ReadToEnd() | ConvertFrom-Json
     switch ($e.hook_event_name) {
         'SessionStart' {
-            # Keep the profile's copy of the resume script at a path that
-            # does not change with the plugin version.
-            Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'resume-pane.ps1') -Destination $dir -Force
+            # Keep copies of the scripts at a path that does not change with
+            # the plugin version: the profile runs resume-pane.ps1, and
+            # rebuild-tabs.ps1 is run by hand after a lost layout.
+            Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'resume-pane.ps1'), (Join-Path $PSScriptRoot 'rebuild-tabs.ps1') -Destination $dir -Force
         }
         'SessionEnd' {
             if (-not $env:WT_SESSION) { break }
