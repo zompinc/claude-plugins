@@ -30,7 +30,7 @@ Sessions already running are only recorded once they restart. To record them rig
 Every Windows Terminal pane has an id in `WT_SESSION`. With a persisted layout, Terminal saves it and gives the restored pane the same id, so it identifies the pane across a restart.
 
 - `SessionEnd` records `{sessionId, cwd}` in `~/.claude/wt-resume/<WT_SESSION>.json` when the session ends because the pane, the window or Windows is closing. Ending it with `/exit`, Ctrl+D or `/clear` deletes the record instead. Records older than 14 days are deleted.
-- The profile line runs `resume-pane.ps1` in every new shell. If a record exists for the shell's pane, it deletes it, changes to the recorded directory and runs `claude --resume`. Shells started by Claude (`CLAUDECODE`) and shells nested under a resumed one are skipped.
+- The profile line runs `resume-pane.ps1` in every new shell. If a record exists for the shell's pane, or `rebuild-tabs.ps1` left one for the tab it is opening, it deletes it, changes to the recorded directory and runs `claude --resume`. Shells started by Claude (`CLAUDECODE`) and shells nested under a resumed one are skipped.
 - `SessionStart` copies `resume-pane.ps1` and `rebuild-tabs.ps1` to `~/.claude/wt-resume/`, so the profile line keeps working across plugin updates.
 
 Each record is used once; the next close records whatever is running then.
@@ -39,15 +39,18 @@ Each record is used once; the next close records whatever is running then.
 
 ## When the layout itself is lost
 
-If Terminal comes back without your tabs, there are no panes to resume into. `rebuild-tabs.ps1` reopens the sessions from their transcripts instead: every session last active in the 12 hours before the last boot gets a new tab named after its folder, with `claude --resume` on the left and a shell on the right. Running sessions are skipped.
+If Terminal comes back without your tabs, there are no panes to resume into. `rebuild-tabs.ps1` reopens the sessions from their transcripts instead: every session last active in the 12 hours before the last boot gets a new tab named after its folder, with a second shell beside it. Running sessions are skipped.
+
+Each tab opens as an ordinary shell of your default profile, and the profile line resumes the session in it, so exiting Claude leaves the shell open and Terminal saves the tab as a plain shell. The default profile must be PowerShell with the profile line installed.
 
 ```powershell
-~/.claude/wt-resume/rebuild-tabs.ps1 -List                                # show what it would open
-~/.claude/wt-resume/rebuild-tabs.ps1                                      # confirm, then open
-~/.claude/wt-resume/rebuild-tabs.ps1 -Before '2026-12-01 09:00' -Hours 3 -Exclude scratch
+~/.claude/wt-resume/rebuild-tabs.ps1 -List                        # show what it would open
+~/.claude/wt-resume/rebuild-tabs.ps1 -Save ~/sessions.json        # keep the list for later
+~/.claude/wt-resume/rebuild-tabs.ps1                              # confirm, then open
+~/.claude/wt-resume/rebuild-tabs.ps1 -From ~/sessions.json -Exclude scratch
 ```
 
-Run it before resuming anything by hand: resuming a session moves its transcript's timestamp out of the window.
+Save the list before resuming anything by hand: resuming a session moves its transcript's timestamp out of the window.
 
 ## Notes
 
