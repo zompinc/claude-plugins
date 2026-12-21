@@ -35,7 +35,11 @@ if (-not $Snapshot) {
                 Save-Pane $env:WT_SESSION $e.session_id $e.cwd
             }
             # Panes that were closed for good never come back; drop their records.
-            Get-ChildItem $dir -Filter *-*.json | Where-Object LastWriteTime -lt (Get-Date).AddDays(-14) | Remove-Item
+            # Only pane records (<WT_SESSION guid>.json): lists saved with
+            # rebuild-tabs.ps1 -Save may live here too.
+            Get-ChildItem $dir -Filter *.json |
+                Where-Object { $_.BaseName -match '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' -and $_.LastWriteTime -lt (Get-Date).AddDays(-14) } |
+                Remove-Item
         }
     }
     exit 0
