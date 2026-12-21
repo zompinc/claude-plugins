@@ -29,7 +29,7 @@ Sessions already running are only recorded once they restart. To record them rig
 
 Every Windows Terminal pane has an id in `WT_SESSION`. With a persisted layout, Terminal saves it and gives the restored pane the same id, so it identifies the pane across a restart.
 
-- `SessionEnd` records `{sessionId, cwd}` in `~/.claude/wt-resume/<WT_SESSION>.json` when the session ends because the pane, the window or Windows is closing. Ending it with `/exit`, Ctrl+D or `/clear` deletes the record instead. Records older than 14 days are deleted.
+- `SessionEnd` records `{sessionId, cwd}` in `~/.claude/wt-resume/<WT_SESSION>.json` when the session ends because the pane, the window or Windows is closing. Ending it with `/exit`, Ctrl+D or `/clear` deletes the record instead. Records older than 14 days are deleted; other files in that folder are left alone.
 - The profile line runs `resume-pane.ps1` in every new shell. If a record exists for the shell's pane, or `rebuild-tabs.ps1` left one for the tab it is opening, it deletes it, changes to the recorded directory and runs `claude --resume`. Shells started by Claude (`CLAUDECODE`) and shells nested under a resumed one are skipped.
 - `SessionStart` copies `resume-pane.ps1` and `rebuild-tabs.ps1` to `~/.claude/wt-resume/`, so the profile line keeps working across plugin updates.
 
